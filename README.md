@@ -19,7 +19,7 @@ If `url` is `null`, the card opens a web search for that game instead. Paste the
 
 ## How tracking works
 
-- Tap a card to open the game in a new tab. Tap the circle to mark it played.
+- Tap a game name to open the game in a new tab. Tick the box to mark it played.
 - Streak = number of days in a row you've marked that game. Not playing yet today doesn't break it; missing a whole day does.
-- 🔥 at the top = days in a row you played at least one game. 🏆 = days in a row you played every game.
+- "Day streak" = days in a row you played at least one game. "Perfect days" = days in a row you played every game.
 - Data is saved in your browser (localStorage). Use **Export data** to back it up or move it to another device.

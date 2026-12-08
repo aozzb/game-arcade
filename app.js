@@ -50,7 +50,7 @@
     state.history[today] = [...list];
     save();
     render();
-    if (list.size === games.length) toast("🎉 Perfect day — every game done!");
+    if (list.size === games.length) toast("Perfect day. Every game done.");
   }
   function toggleFav(id) {
     const favs = new Set(state.favs);
@@ -70,23 +70,25 @@
 
   function renderChips() {
     $("chips").innerHTML = Object.entries(window.CATEGORIES)
-      .map(([k, label]) => `<button class="chip ${k === filter ? "active" : ""}" data-cat="${k}">${label}</button>`)
+      .map(([k, label]) => `<button class="tab ${k === filter ? "active" : ""}" data-cat="${k}">${label}</button>`)
       .join("");
   }
+
+  const CHECK = '<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" stroke="white" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   function render() {
     const now = dayKey(new Date());
     if (now !== today) today = now; // rolled past midnight
 
     $("today").textContent = new Date().toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+    $("issue").textContent = "No. " + (Object.keys(state.history).filter((k) => playedOn(k).length).length || 1);
 
     const done = games.filter((g) => isDone(g.id)).length;
     $("doneCount").textContent = done;
     $("totalCount").textContent = games.length;
-    $("barFill").style.width = (done / games.length) * 100 + "%";
     $("dayStreak").textContent = dayStreak();
-    const ps = perfectStreak();
-    $("perfect").textContent = ps ? `🏆 ${ps} perfect day${ps > 1 ? "s" : ""}` : "";
+    $("perfect").textContent = perfectStreak();
+    $("ticks").innerHTML = games.map((_, i) => `<span class="tick ${i < done ? "on" : ""}"></span>`).join("");
 
     const favs = new Set(state.favs);
     const list = games
@@ -96,22 +98,19 @@
       .sort((a, b) => (a.done - b.done) || (b.fav - a.fav) || (a.i - b.i));
 
     $("empty").hidden = list.length > 0;
-    $("grid").innerHTML = list.map(({ g, done, fav }) => {
+    $("list").innerHTML = list.map(({ g, done, fav }) => {
       const s = gameStreak(g.id);
+      const cat = window.CATEGORIES[g.cat] + (g.url ? "" : " · search");
       return `
-        <a class="card ${done ? "done" : ""}" href="${urlFor(g)}" target="_blank" rel="noopener" data-id="${g.id}">
-          <div class="card-top">
-            <span class="emoji">${g.emoji}</span>
-            <button class="icon-btn star ${fav ? "on" : ""}" data-fav="${g.id}" aria-label="Pin">${fav ? "★" : "☆"}</button>
+        <li class="row ${done ? "done" : ""}" data-id="${g.id}">
+          <button class="box" data-check="${g.id}" aria-label="Mark ${g.name} played">${CHECK}</button>
+          <div class="name-wrap">
+            <a class="name" href="${urlFor(g)}" target="_blank" rel="noopener">${g.name}<span class="arrow">↗</span></a>
+            <span class="cat">${cat}</span>
           </div>
-          <div>
-            <div class="name">${g.name}</div>
-            <div class="meta">
-              <span class="streak ${s > 0 ? "hot" : ""}">${s > 0 ? "🔥 " + s : "No streak"}${g.url ? "" : ' <span class="search-tag">· search</span>'}</span>
-              <button class="check" data-check="${g.id}" aria-label="Mark played">✓</button>
-            </div>
-          </div>
-        </a>`;
+          <span class="streak ${s > 0 ? "live" : ""}">${s}<small>${s === 1 ? "day" : "days"}</small></span>
+          <button class="pin ${fav ? "on" : ""}" data-fav="${g.id}" aria-label="Pin ${g.name}">${fav ? "●" : "○"}</button>
+        </li>`;
     }).join("");
   }
 
@@ -125,19 +124,11 @@
   }
 
   // ---------- Events ----------
-  $("grid").addEventListener("click", (e) => {
+  $("list").addEventListener("click", (e) => {
     const check = e.target.closest("[data-check]");
     const fav = e.target.closest("[data-fav]");
     if (check) { e.preventDefault(); toggle(check.dataset.check); return; }
     if (fav) { e.preventDefault(); toggleFav(fav.dataset.fav); return; }
-    // Opening a game: nudge the checkbox so it's easy to mark when you come back
-    const card = e.target.closest(".card");
-    if (card && !card.classList.contains("done")) {
-      setTimeout(() => {
-        const c = document.querySelector(`.card[data-id="${card.dataset.id}"]`);
-        if (c) c.classList.add("nudge");
-      }, 300);
-    }
   });
 
   $("chips").addEventListener("click", (e) => {
@@ -183,8 +174,8 @@
   $("resetBtn").addEventListener("click", (e) => {
     if (!resetArmed) {
       resetArmed = true;
-      e.target.textContent = "Tap again to confirm";
-      setTimeout(() => { resetArmed = false; e.target.textContent = "Reset today"; }, 3000);
+      e.target.textContent = "Tap again to confirm"; e.target.classList.add("armed");
+      setTimeout(() => { resetArmed = false; e.target.textContent = "Reset today"; e.target.classList.remove("armed"); }, 3000);
       return;
     }
     delete state.history[today];
@@ -192,6 +183,7 @@
     render();
     resetArmed = false;
     e.target.textContent = "Reset today";
+    e.target.classList.remove("armed");
     toast("Today cleared");
   });
 

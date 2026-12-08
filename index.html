@@ -3,50 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0e1014">
-  <title>Daily Games</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+  <meta name="theme-color" content="#f3eee4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1a1917" media="(prefers-color-scheme: dark)">
+  <title>The Daily Round</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23d6452b'/><path d='M9 16.5l4.5 4.5L23 11' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="top">
-    <div class="title-row">
-      <div>
-        <h1>Daily Games</h1>
-        <p id="today" class="muted"></p>
+  <div class="page">
+    <header class="masthead">
+      <div class="kicker">
+        <span id="today"></span>
+        <span id="issue"></span>
       </div>
-      <div class="day-streak" title="Days in a row you played at least one game">
-        <span class="flame">🔥</span>
-        <span id="dayStreak">0</span>
+      <h1>The Daily <em>Round</em></h1>
+    </header>
+
+    <section class="stats">
+      <div class="stat">
+        <span class="stat-num"><span id="doneCount">0</span><span class="of">/<span id="totalCount">0</span></span></span>
+        <span class="stat-label">played today</span>
       </div>
+      <div class="stat">
+        <span class="stat-num" id="dayStreak">0</span>
+        <span class="stat-label">day streak</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num" id="perfect">0</span>
+        <span class="stat-label">perfect days</span>
+      </div>
+    </section>
+
+    <div id="ticks" class="ticks" aria-hidden="true"></div>
+
+    <div class="controls">
+      <nav id="chips" class="tabs"></nav>
+      <input id="search" type="search" placeholder="Find a game" autocomplete="off">
     </div>
 
-    <div class="progress-wrap">
-      <div class="progress-label">
-        <span><strong id="doneCount">0</strong> / <span id="totalCount">0</span> played today</span>
-        <span id="perfect" class="muted"></span>
+    <main>
+      <ol id="list" class="list"></ol>
+      <p id="empty" class="empty" hidden>Nothing by that name.</p>
+    </main>
+
+    <footer>
+      <p>Tap a name to play. Tick the box when you're done.</p>
+      <div class="foot-actions">
+        <button id="exportBtn">Export</button>
+        <label class="file-btn">Import<input id="importInput" type="file" accept="application/json" hidden></label>
+        <button id="resetBtn">Reset today</button>
       </div>
-      <div class="bar"><div id="barFill" class="bar-fill"></div></div>
-    </div>
-
-    <input id="search" type="search" placeholder="Search games…" autocomplete="off">
-    <nav id="chips" class="chips"></nav>
-  </header>
-
-  <main>
-    <section id="grid" class="grid"></section>
-    <p id="empty" class="muted empty" hidden>No games match.</p>
-  </main>
-
-  <footer>
-    <p class="muted small">Tap a card to play · tap the circle to mark done · ⭐ to pin</p>
-    <div class="foot-actions">
-      <button id="exportBtn" class="ghost">Export data</button>
-      <label class="ghost file-btn">Import data<input id="importInput" type="file" accept="application/json" hidden></label>
-      <button id="resetBtn" class="ghost danger">Reset today</button>
-    </div>
-    <p class="muted small">Streaks are saved in this browser only.</p>
-  </footer>
+      <p class="fine">Progress lives in this browser only.</p>
+    </footer>
+  </div>
 
   <div id="toast" class="toast" hidden></div>
 
